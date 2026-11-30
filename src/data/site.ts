@@ -44,6 +44,10 @@ export const SITE = {
     previous: 'Entreprise individuelle de Raphaël Bardan, SIREN 833 229 727, créée le 10 novembre 2017 et fermée le 31 octobre 2025.',
   },
   formspree: 'https://formspree.io/f/xeokbklz',
+  // Conteneur Google Tag Manager des campagnes Google Ads (« GTM-XXXXXXX »).
+  // Vide : ni Tag Manager, ni bandeau cookies, et la politique de confidentialité
+  // dit qu'aucun cookie de mesure n'est déposé. Renseigné : les trois s'activent ensemble.
+  gtm: '',
   responseDelay: 'sous 48 h',
   zone: {
     main: 'la Charente (16)',

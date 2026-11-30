@@ -60,6 +60,16 @@ npm run mesures -- 90    # bilan des 90 derniers jours
 
 La clé de lecture est la variable `MESURES_CLE` du site sur Netlify. Copiez-la dans `.env.local` (`MESURES_CLE=...`), fichier non versionné. Les essais faits sur un déploiement de test vont dans un espace séparé et ne faussent pas les chiffres. Un clic sur le numéro ne prouve pas que l'appel a abouti : c'est une intention d'appel.
 
+## Google Tag Manager et Google Ads
+
+Tout part de `gtm` dans `src/data/site.ts`. Vide, le site ne charge rien de Google. Renseigné avec l'identifiant du conteneur (`GTM-XXXXXXX`), trois choses s'activent ensemble :
+
+- Tag Manager, chargé dans `src/layouts/Base.astro` après le consentement par défaut « refusé » (mode consentement v2 : `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`) ;
+- le bandeau cookies `src/components/Consentement.astro`, Accepter et Refuser à égalité, choix gardé six mois, et le lien « Gérer les cookies » du pied de page ;
+- la section Cookies de la politique de confidentialité, Google parmi les destinataires (pensez à changer sa date de mise à jour).
+
+Le site envoie au `dataLayer` les événements qui servent de conversions : `clic_telephone`, `clic_email`, `demande_devis` (avec `projet`), tous avec `page_contact`, et `consentement` (`oui` ou `non`) quand le visiteur choisit. La politique de sécurité de `netlify.toml` autorise déjà les domaines de Tag Manager, Google Ads, Google Analytics et de l'aperçu Tag Assistant : une balise d'un autre outil (Meta, Microsoft…) demande d'y ajouter ses domaines.
+
 ## Signaler une modification à Bing
 
 `npm run indexnow -- services/plaquisterie faq` envoie ces pages à Bing et aux autres moteurs IndexNow, une fois le déploiement terminé. Sans argument, le script envoie tout le sitemap. Aucun compte n'est nécessaire : la clé est le fichier `.txt` à la racine de `public/`. Google n'utilise pas ce protocole.

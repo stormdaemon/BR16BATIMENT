@@ -36,6 +36,7 @@ const crumbs = [{ name: 'Accueil', href: '/' }, { name: 'Politique de confidenti
           <li><strong>Suivre votre projet :</strong> exécution du contrat.</li>
           <li><strong>Assurer la sécurité du site :</strong> intérêt légitime.</li>
           <li><strong>Compter les prises de contact, sans vous identifier :</strong> intérêt légitime.</li>
+          {SITE.gtm && <li><strong>Mesurer l'efficacité des annonces Google Ads :</strong> votre consentement, donné ou refusé dans le bandeau cookies.</li>}
           <li><strong>Conserver les documents commerciaux et comptables :</strong> obligation légale.</li>
         </ul>
 
@@ -44,6 +45,7 @@ const crumbs = [{ name: 'Accueil', href: '/' }, { name: 'Politique de confidenti
           <li>BR 16 BATIMENT et ses collaborateurs autorisés</li>
           <li><strong>Formspree, Inc.</strong> (États-Unis) : réception et transmission des messages du formulaire</li>
           <li><strong>Netlify, Inc.</strong> (États-Unis) : hébergement du site</li>
+          {SITE.gtm && <li><strong>Google Ireland Limited</strong> : mesure des annonces Google Ads et de la fréquentation (Google Tag Manager, Google Ads, Google Analytics), uniquement si vous l'acceptez</li>}
           <li>Les autorités compétentes, en cas d'obligation légale</li>
         </ul>
         <p>Aucune donnée n'est vendue, louée ou cédée à des fins commerciales. Les polices de caractères sont hébergées sur le site lui-même : aucune donnée n'est transmise à Google à ce titre.</p>
@@ -61,11 +63,23 @@ const crumbs = [{ name: 'Accueil', href: '/' }, { name: 'Politique de confidenti
         <h2>7. Sécurité</h2>
         <p>Des mesures techniques et organisationnelles adaptées protègent vos données contre l'accès non autorisé, la modification, la divulgation et la perte.</p>
 
-        <h2>8. Cookies</h2>
-        <p>Ce site ne dépose aucun cookie de mesure d'audience ni de publicité.</p>
+        <h2 id="cookies">8. Cookies</h2>
+        {SITE.gtm ? (
+          <>
+            <p>Le site diffuse des annonces Google Ads. Pour savoir quelles annonces amènent des demandes de devis et des appels, il utilise Google Tag Manager, Google Ads et Google Analytics. Ces outils ne déposent de cookie qu'avec votre accord, donné dans le bandeau affiché à votre première visite.</p>
+            <ul>
+              <li><strong>Si vous acceptez :</strong> des cookies Google (_gcl_*, _ga, _ga_*) enregistrent l'annonce qui vous a amené et les pages consultées, pendant 13 mois au plus.</li>
+              <li><strong>Si vous refusez :</strong> aucun cookie de mesure n'est déposé. Google reçoit seulement des signaux sans identifiant, qui ne permettent pas de vous reconnaître.</li>
+            </ul>
+            <p>Votre choix est gardé six mois dans votre navigateur. Vous pouvez le changer à tout moment avec le lien « Gérer les cookies » en bas de chaque page.</p>
+            <p><a href="/politique-confidentialite#cookies" data-consent-ouvrir>Gérer les cookies</a></p>
+          </>
+        ) : (
+          <p>Ce site ne dépose aucun cookie de mesure d'audience ni de publicité.</p>
+        )}
 
         <h2>9. Transferts hors de l'Union européenne</h2>
-        <p>Formspree et Netlify sont établis aux États-Unis. Ces transferts sont encadrés par des garanties appropriées, telles que les clauses contractuelles types de la Commission européenne.</p>
+        <p>{SITE.gtm ? 'Formspree et Netlify sont établis aux États-Unis, et Google peut y traiter les données de mesure.' : 'Formspree et Netlify sont établis aux États-Unis.'} Ces transferts sont encadrés par des garanties appropriées, telles que les clauses contractuelles types de la Commission européenne.</p>
 
         <h2>10. Réclamations</h2>
         <p>Si vous estimez que le traitement de vos données n'est pas conforme au RGPD, vous pouvez saisir la <strong>CNIL</strong>, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, <a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>.</p>

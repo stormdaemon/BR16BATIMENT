@@ -47,7 +47,11 @@ const crumbs = [{ name: 'Accueil', href: '/' }, { name: 'Mentions légales', hre
         <p>Les liens vers d'autres sites n'engagent pas la responsabilité de BR 16 BATIMENT, qui ne saurait non plus être tenue responsable du contenu des sites renvoyant vers celui-ci.</p>
 
         <h2>Cookies</h2>
-        <p>Ce site ne dépose aucun cookie de mesure d'audience ni de publicité.</p>
+        {SITE.gtm ? (
+          <p>Ce site mesure l'efficacité de ses annonces Google Ads. Les cookies Google ne sont déposés qu'avec votre accord : le détail est dans la <a href="/politique-confidentialite#cookies">politique de confidentialité</a>.</p>
+        ) : (
+          <p>Ce site ne dépose aucun cookie de mesure d'audience ni de publicité.</p>
+        )}
 
         <h2>Droit applicable</h2>
         <p>Ce site et ses conditions d'utilisation sont régis par le droit français. En cas de contestation, et après l'échec de toute tentative de résolution amiable, les tribunaux français sont seuls compétents.</p>

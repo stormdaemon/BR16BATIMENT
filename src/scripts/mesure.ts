@@ -21,7 +21,13 @@ function origine(): string {
   return externe || 'direct';
 }
 
+// Les mêmes prises de contact, transmises à Tag Manager quand il est installé (SITE.gtm) :
+// ce sont les conversions des campagnes Google Ads.
+const EVENEMENTS_GTM: Record<TypeContact, string> = { appel: 'clic_telephone', email: 'clic_email', devis: 'demande_devis' };
+
 export function mesurer(type: TypeContact, projet?: string) {
+  const dataLayer = (window as unknown as { dataLayer?: object[] }).dataLayer;
+  dataLayer?.push({ event: EVENEMENTS_GTM[type], page_contact: location.pathname, ...(projet ? { projet } : {}) });
   const corps = JSON.stringify({ type, page: location.pathname, projet, source: origine() });
   try {
     const envoye = navigator.sendBeacon?.('/api/mesures', new Blob([corps], { type: 'application/json' }));

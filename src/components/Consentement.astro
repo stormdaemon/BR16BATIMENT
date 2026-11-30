@@ -1,0 +1,75 @@
+---
+// Bandeau cookies des campagnes Google Ads, affiché seulement quand SITE.gtm est renseigné.
+// Le choix est lu dans <head> (Base.astro) avant le chargement de Tag Manager :
+// tant que le visiteur n'a pas accepté, les balises Google tournent sans cookie (mode consentement v2).
+import { SITE } from '../data/site';
+---
+{SITE.gtm && (
+  <div class="consent s-ink" data-consent hidden role="region" aria-label="Cookies">
+    <p>Avec votre accord, le site mesure l'efficacité de ses annonces Google grâce à des cookies Google Ads et Google Analytics. Sans accord, aucun cookie de mesure n'est déposé. <a href="/politique-confidentialite#cookies">En savoir plus</a></p>
+    <div class="choix">
+      <button type="button" class="btn" data-consent-choix="oui">Accepter</button>
+      <button type="button" class="btn" data-consent-choix="non">Refuser</button>
+    </div>
+  </div>
+)}
+
+{SITE.gtm && (
+  <script>
+    const CLE = 'br16-consentement';
+    const SIGNAUX = ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage'] as const;
+    const bandeau = document.querySelector<HTMLElement>('[data-consent]');
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
+
+    // Refuser après avoir accepté retire aussi les cookies déjà posés par Google sur ce domaine.
+    function effacerCookiesGoogle() {
+      const domaines = ['', location.hostname, `.${location.hostname.replace(/^www\./, '')}`];
+      for (const morceau of document.cookie.split(';')) {
+        const nom = morceau.split('=')[0].trim();
+        if (!/^(_ga|_gid|_gcl|_gat)/.test(nom)) continue;
+        for (const d of domaines) document.cookie = `${nom}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`;
+      }
+    }
+
+    function choisir(valeur: 'oui' | 'non') {
+      try { localStorage.setItem(CLE, JSON.stringify({ v: valeur, t: Date.now() })); } catch { /* stockage bloqué : le bandeau reviendra */ }
+      const etat = valeur === 'oui' ? 'granted' : 'denied';
+      w.gtag?.('consent', 'update', Object.fromEntries(SIGNAUX.map((s) => [s, etat])));
+      w.dataLayer?.push({ event: 'consentement', consentement: valeur });
+      if (valeur === 'non') effacerCookiesGoogle();
+      if (bandeau) bandeau.hidden = true;
+    }
+
+    if (bandeau) {
+      if (!document.documentElement.dataset.consentement) bandeau.hidden = false;
+      bandeau.addEventListener('click', (event) => {
+        const bouton = (event.target as Element).closest<HTMLButtonElement>('[data-consent-choix]');
+        if (bouton) choisir(bouton.dataset.consentChoix as 'oui' | 'non');
+      });
+      document.querySelectorAll('[data-consent-ouvrir]').forEach((lien) => lien.addEventListener('click', (event) => {
+        event.preventDefault();
+        bandeau.hidden = false;
+        bandeau.querySelector<HTMLButtonElement>('[data-consent-choix]')?.focus();
+      }));
+    }
+  </script>
+)}
+
+<style>
+  .consent {
+    position: fixed; z-index: 50; inset: auto 0 3.4rem;
+    display: grid; gap: 1rem;
+    padding: 1.1rem var(--gutter) calc(1.1rem + env(safe-area-inset-bottom));
+    font-size: var(--fs-s);
+    border-top: 4px solid var(--yellow);
+  }
+  .consent[hidden] { display: none; }
+  .consent p { margin: 0; max-width: 72ch; }
+  .consent a { color: var(--yellow); }
+  .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  /* Accepter et Refuser pèsent le même poids : la CNIL demande un choix aussi simple dans les deux sens. */
+  .choix .btn { min-height: 2.9rem; padding: 0.6rem 1.1rem; font-size: var(--fs-s); --btn-shadow: transparent; }
+  @media (min-width: 60rem) {
+    .consent { inset: auto 1.5rem 1.5rem auto; max-width: 34rem; border: 2px solid var(--yellow); box-shadow: 6px 6px 0 var(--yellow); padding: 1.4rem; }
+  }
+</style>

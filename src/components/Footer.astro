@@ -49,6 +49,7 @@ const zones = [...geo.communes].sort((a, b) => b.population - a.population).slic
         <li><a href="/contact">Contact et devis</a></li>
         <li><a href="/mentions-legales">Mentions légales</a></li>
         <li><a href="/politique-confidentialite">Politique de confidentialité</a></li>
+        {SITE.gtm && <li><a href="/politique-confidentialite#cookies" data-consent-ouvrir>Gérer les cookies</a></li>}
       </ul>
     </nav>
   </div>
