@@ -68,7 +68,7 @@ Tout part de `gtm` dans `src/data/site.ts`. Vide, le site ne charge rien de Goog
 - le bandeau cookies `src/components/Consentement.astro`, Accepter et Refuser à égalité, choix gardé six mois, et le lien « Gérer les cookies » du pied de page ;
 - la section Cookies de la politique de confidentialité, Google parmi les destinataires (pensez à changer sa date de mise à jour).
 
-Le site envoie au `dataLayer` les événements qui servent de conversions : `clic_telephone`, `clic_email`, `demande_devis` (avec `projet`), tous avec `page_contact`, et `consentement` (`oui` ou `non`) quand le visiteur choisit. La politique de sécurité de `netlify.toml` autorise déjà les domaines de Tag Manager, Google Ads, Google Analytics et de l'aperçu Tag Assistant : une balise d'un autre outil (Meta, Microsoft…) demande d'y ajouter ses domaines.
+Les conversions (clics sur le téléphone et l'email, formulaire de devis) sont définies par le gestionnaire des campagnes dans Tag Manager, pas dans le code : le site n'envoie au `dataLayer` que le consentement (`consentement`, `oui` ou `non`). La politique de sécurité de `netlify.toml` autorise déjà les domaines de Tag Manager, Google Ads, Google Analytics et de l'aperçu Tag Assistant : une balise d'un autre outil (Meta, Microsoft…) demande d'y ajouter ses domaines.
 
 ## Signaler une modification à Bing
 

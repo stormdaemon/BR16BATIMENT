@@ -47,7 +47,7 @@ export const SITE = {
   // Conteneur Google Tag Manager des campagnes Google Ads (« GTM-XXXXXXX »).
   // Vide : ni Tag Manager, ni bandeau cookies, et la politique de confidentialité
   // dit qu'aucun cookie de mesure n'est déposé. Renseigné : les trois s'activent ensemble.
-  gtm: '',
+  gtm: 'GTM-T2VL8N7M',
   responseDelay: 'sous 48 h',
   zone: {
     main: 'la Charente (16)',
