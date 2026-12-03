@@ -1,0 +1,168 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Cote from '../../components/Cote.astro';
+import Cta from '../../components/Cta.astro';
+import PageHero from '../../components/PageHero.astro';
+import { abs } from '../../lib/schema';
+import { fr, deux } from '../../lib/typo';
+import { SITE } from '../../data/site';
+import { ordreBlog } from '../../data/blog';
+
+const posts = ordreBlog(await getCollection('blog'));
+const [une, ...suite] = posts;
+const labels = [...new Set(posts.map((p) => p.data.label))];
+const crumbs = [{ name: 'Accueil', href: '/' }, { name: 'Blog', href: '/blog' }];
+const fmt = (date: Date) => date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const schema = {
+  '@type': 'Blog',
+  '@id': `${abs('/blog')}#blog`,
+  name: `Le blog de ${SITE.name}`,
+  url: abs('/blog'),
+  inLanguage: 'fr-FR',
+  publisher: { '@id': `${SITE.url}/#entreprise` },
+  blogPost: posts.map((p) => ({ '@id': `${abs(`/blog/${p.id}`)}#article` })),
+};
+---
+<Base
+  title="Blog travaux et rénovation en Charente | BR 16 BATIMENT"
+  description="Nouveau DPE 2027, condensation, démarchage toiture, fenêtres en hiver, placo, sols, cuisine : l'actualité des travaux expliquée par un artisan charentais."
+  crumbs={crumbs}
+  schema={[schema]}
+>
+  <PageHero
+    crumbs={crumbs}
+    kicker="Blog"
+    h1="Ce qui bouge sur les chantiers."
+    answer="Une règle qui change au 1er janvier, un mur qui moisit dès les premiers froids, un démarcheur qui sonne pour « traiter » la toiture : chaque article part d'une question du moment et y répond d'abord, en quelques lignes, avant d'entrer dans le détail. Les règles viennent des textes officiels, les sources sont citées au bas de chaque page."
+    cta={false}
+  />
+
+  {une && (
+    <section class="s-dark une-wrap">
+      <div class="wrap">
+        <a class="une" href={`/blog/${une.id}`} data-tilt>
+          <div class="une__img">
+            <Picture src={une.data.image} formats={['avif', 'webp']} widths={[640, 960, 1400]} sizes="(min-width: 60rem) 58vw, 100vw" alt={une.data.imageAlt} loading="eager" />
+            <span class="scan" aria-hidden="true"></span>
+          </div>
+          <div class="une__text">
+            <p class="label label--accent"><span class="diamond" aria-hidden="true"></span> À la une · {une.data.label}</p>
+            <h2 class="une__title">{fr(une.data.h1)}</h2>
+            <p>{fr(une.data.description)}</p>
+            <p class="label"><time datetime={une.data.published.toISOString().slice(0, 10)}>{fmt(une.data.published)}</time></p>
+            <span class="btn">Lire l'article <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <section class="s-paper section">
+    <div class="wrap">
+      <Cote left="Tous les articles" right={`${posts.length} articles`} />
+      <div class="filtres" role="group" aria-label="Filtrer par thème">
+        <button type="button" aria-pressed="true" data-filtre="">Tout</button>
+        {labels.map((l) => <button type="button" aria-pressed="false" data-filtre={l}>{l}</button>)}
+      </div>
+      <ul class="grille">
+        {suite.map((p, i) => (
+          <li data-label={p.data.label} style={`--i:${i}`}>
+            <a class="carte" href={`/blog/${p.id}`} data-tilt>
+              <div class="carte__img">
+                <Picture src={p.data.image} formats={['avif', 'webp']} widths={[420, 640, 900]} sizes="(min-width: 75rem) 30vw, (min-width: 48rem) 45vw, 100vw" alt="" loading="lazy" />
+                <span class="carte__n label" aria-hidden="true">{deux(i + 2)}</span>
+                <span class="scan" aria-hidden="true"></span>
+              </div>
+              <div class="carte__text">
+                <p class="label">{p.data.label}</p>
+                <h2 class="carte__title">{fr(p.data.h1)}</h2>
+                <p class="carte__desc">{fr(p.data.description)}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="guides">Vous cherchez des prix ? Les <a href="/guides">guides travaux</a> rassemblent les fourchettes publiées pour le placo, l'isolation, les fenêtres ou le parquet.</p>
+    </div>
+  </section>
+
+  <Cta title="Une question sur votre projet ?" />
+</Base>
+
+<script>
+  // Filtres par thème et léger relief au pointeur : le contenu reste lisible sans JavaScript.
+  const boutons = document.querySelectorAll<HTMLButtonElement>('.filtres button');
+  const items = document.querySelectorAll<HTMLElement>('.grille > li');
+  boutons.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filtre ?? '';
+    boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((li) => { li.hidden = f !== '' && li.dataset.label !== f; });
+  }));
+
+  const bouge = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover)');
+  if (bouge.matches) {
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`);
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+  }
+</script>
+
+<style>
+  .une-wrap { padding-block: 0 var(--section); }
+  .une { display: grid; gap: 2rem; text-decoration: none; transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s var(--ease-out); }
+  .une__img { position: relative; overflow: hidden; border: 1px solid var(--paper-14); }
+  .une__img :global(img) { width: 100%; height: auto; transition: scale 0.9s var(--ease-out); }
+  .une:hover .une__img :global(img) { scale: 1.04; }
+  .une__text { display: grid; gap: 1rem; align-content: center; justify-items: start; }
+  .une__title { font-size: var(--fs-xl); }
+  .une:hover .une__title { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+  .une__text .label { display: inline-flex; align-items: center; gap: 0.6em; }
+  @media (min-width: 60rem) { .une { grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 4vw, 4.5rem); align-items: center; } }
+
+  /* Trait de lecture jaune qui balaie l'illustration au survol. */
+  .scan { position: absolute; top: 0; bottom: 0; left: -4px; width: 2px; background: var(--yellow); box-shadow: 0 0 16px 4px var(--yellow-20); opacity: 0; pointer-events: none; }
+  a:hover .scan, a:focus-visible .scan { animation: balaye 1.1s var(--ease-inout) both; }
+  @keyframes balaye { 0% { left: -4px; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+  .filtres { display: none; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.75rem; }
+  :global(.js) .filtres { display: flex; }
+  .filtres button { padding: 0.5rem 0.95rem; border: 2px solid var(--anthracite); background: transparent; font-family: var(--font-mono), monospace; font-size: var(--fs-xs); letter-spacing: 0.06em; text-transform: uppercase; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+  .filtres button:hover { box-shadow: 3px 3px 0 var(--yellow); }
+  .filtres button[aria-pressed='true'] { background: var(--anthracite); color: var(--yellow); }
+
+  .grille { display: grid; gap: clamp(1.5rem, 1rem + 2vw, 2.75rem); margin-top: 2rem; }
+  @media (min-width: 48rem) { .grille { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 75rem) { .grille { grid-template-columns: repeat(3, 1fr); } }
+  .carte { display: grid; gap: 1rem; height: 100%; text-decoration: none; transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.45s var(--ease-out); }
+  .carte__img { position: relative; overflow: hidden; background: var(--anthracite); box-shadow: 6px 6px 0 var(--yellow); transition: box-shadow 0.3s var(--ease-out); }
+  .carte:hover .carte__img { box-shadow: 10px 10px 0 var(--yellow); }
+  .carte__img :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: scale 0.8s var(--ease-out); }
+  .carte:hover .carte__img :global(img) { scale: 1.05; }
+  .carte__n { position: absolute; top: 0.6rem; left: 0.6rem; padding: 0.15rem 0.45rem; background: var(--yellow); color: var(--anthracite); }
+  .carte__text { display: grid; gap: 0.55rem; }
+  .carte__title { font-size: var(--fs-l); line-height: 1.08; }
+  .carte:hover .carte__title { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+  .carte__desc { color: var(--muted); font-size: var(--fs-s); }
+  .guides { margin-top: 3rem; max-width: var(--measure); }
+
+  /* Chaque carte se trace au défilement, comme un plan qui sort de la table traçante. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .carte__img { animation: trace linear both; animation-timeline: view(); animation-range: entry 5% cover 35%; }
+      .carte__text { animation: monte linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    }
+  }
+  @keyframes trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -20px -20px 0); } }
+  @keyframes monte { from { opacity: 0; translate: 0 1.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .une, .carte { transform: none; } }
+</style>

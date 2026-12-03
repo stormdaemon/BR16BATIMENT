@@ -76,6 +76,7 @@ export const NAV = [
   { href: '/realisations', label: 'Réalisations' },
   { href: '/zone-intervention', label: 'Zone d\'intervention' },
   { href: '/guides', label: 'Guides' },
+  { href: '/blog', label: 'Blog' },
   { href: '/a-propos', label: 'À propos' },
   { href: '/contact', label: 'Contact' },
 ] as const;

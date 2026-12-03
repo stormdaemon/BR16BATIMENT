@@ -17,6 +17,7 @@ const MIN_WORDS = [
   [/^\/services\/.+/, 650],
   [/^\/zone-intervention\/.+/, 450],
   [/^\/guides\/.+/, 900],
+  [/^\/blog\/.+/, 1000],
   [/^\/faq$/, 700],
   [/^\/a-propos$/, 350],
 ];
@@ -155,7 +156,7 @@ for (const file of htmlFiles) {
   // Les prix de l'entreprise sont sur devis : un montant n'apparaît que dans un guide, annoncé comme une fourchette de comparaison.
   if (/€/.test(text)) {
     if (page === '/' || /^\/(services|zone-intervention)(\/|$)/.test(page)) fail(page, 'un montant affiché hors des guides ressemble à un tarif');
-    if (page.startsWith('/guides/') && !/sur devis/.test(text)) fail(page, 'montants affichés sans la mention « prix sur devis »');
+    if (/^\/(guides|blog)\//.test(page) && !/sur devis/.test(text)) fail(page, 'montants affichés sans la mention « prix sur devis »');
     const answer = root.querySelector('.ph__answer')?.text ?? '';
     if (/€/.test(answer) && !/sur devis/.test(answer)) fail(page, 'résumé avec un montant, sans la mention « sur devis »');
   }
@@ -167,6 +168,14 @@ for (const file of htmlFiles) {
     }
     if (!root.querySelector('.cta')) fail(page, 'appel à devis absent');
     serviceTexts.set(page, (main?.querySelector('article')?.text ?? '').toLowerCase());
+  }
+
+  // Article de blog : réponse en tête, sources, illustration et image de partage propres.
+  if (/^\/blog\/.+/.test(page)) {
+    if (!root.querySelector('.cartouche li')) fail(page, 'encadré « L’essentiel » absent');
+    if ((root.querySelectorAll('.sources li').length) < 3) fail(page, 'moins de trois sources');
+    if (!/\/_astro\/.+\.jpg$/.test(root.querySelector('meta[property="og:image"]')?.getAttribute('content') ?? '')) fail(page, 'image de partage propre absente');
+    if (/[—–]/.test(main?.querySelector('article')?.text ?? '')) fail(page, 'tiret cadratin ou demi-cadratin dans le texte');
   }
 
   if (page.startsWith('/zone-intervention/')) zoneTexts.set(page, (main?.querySelector('article')?.text ?? '').toLowerCase());

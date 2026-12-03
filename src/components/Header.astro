@@ -110,9 +110,17 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     .nav, .tel { display: flex; }
     .burger { display: none; }
   }
-  @media (min-width: 60rem) and (max-width: 72rem) {
-    .nav a { padding-inline: 0.5rem; }
-    .nav > ul > li > a::after { left: 0.5rem; right: 0.5rem; }
+  .nav > ul > li > a { white-space: nowrap; }
+  @media (min-width: 60rem) and (max-width: 80rem) {
+    .bar { gap: 1rem; }
+    .nav a { padding-inline: 0.45rem; }
+    .nav > ul > li > a::after { left: 0.45rem; right: 0.45rem; }
+    .tel { font-size: var(--fs-s); }
+  }
+  @media (min-width: 60rem) and (max-width: 68rem) {
+    .nav > ul { gap: 0; }
+    .nav a { padding-inline: 0.35rem; font-size: var(--fs-xs); }
+    .nav > ul > li > a::after { left: 0.35rem; right: 0.35rem; }
   }
   @media (prefers-reduced-motion: reduce) { .tel .diamond { animation: none; } }
 </style>

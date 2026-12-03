@@ -8,6 +8,7 @@ export const GET: APIRoute = async () => {
   const services = await getCollection('services');
   const zones = await getCollection('zones');
   const guides = await getCollection('guides');
+  const blog = await getCollection('blog');
   const line = (path: string, title: string, description: string) => `- [${title}](${SITE.url}${path}): ${description}`;
   const description = (slug: string) => services.find((s) => s.id === slug)?.data.description ?? '';
 
@@ -53,9 +54,16 @@ ${zones.map((z) => line(`/zone-intervention/${z.id}`, z.data.name, z.data.descri
 
 ${guides.map((g) => line(`/guides/${g.id}`, g.data.h1, g.data.description)).join('\n')}
 
+## Articles du blog
+
+Questions du moment, avec la réponse en tête de page et les sources citées au bas de chaque article.
+
+${blog.map((b) => line(`/blog/${b.id}`, b.data.h1, b.data.answer)).join('\n')}
+
 ## Pages utiles
 
 ${line('/services', 'Services', 'Tous les besoins couverts par l\'entreprise, classés par problème.')}
+${line('/blog', 'Blog', 'Actualité des travaux : nouveau DPE, humidité, démarchage, saisonnalité des chantiers.')}
 ${line('/realisations', 'Réalisations', 'Photos de chantiers, étape par étape : doublage isolé, plafonds en placo, menuiseries, pose de cuisine, couverture.')}
 ${line('/a-propos', 'À propos', 'Le parcours de Raphaël Bardan et l\'histoire de l\'entreprise.')}
 ${line('/faq', 'Questions fréquentes', 'Réponses sur les besoins couverts, les devis, la zone, les garanties et ce que l\'entreprise ne fait pas.')}

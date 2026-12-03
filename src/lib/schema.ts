@@ -156,4 +156,30 @@ export function article(path: string, headline: string, description: string, pub
   };
 }
 
+// Article de blog : l'image est l'illustration propre à l'article, les sources sont déclarées en citation.
+export function blogPosting(
+  path: string,
+  d: { headline: string; description: string; published: Date; updated: Date; image: string; section: string; keywords: string[]; citations: string[]; words: number },
+) {
+  return {
+    '@type': 'BlogPosting',
+    '@id': `${abs(path)}#article`,
+    headline: d.headline,
+    description: d.description,
+    url: abs(path),
+    mainEntityOfPage: { '@id': `${abs(path)}#page` },
+    image: { '@type': 'ImageObject', url: abs(d.image), width: 1200, height: 675 },
+    inLanguage: 'fr-FR',
+    articleSection: d.section,
+    keywords: d.keywords.join(', '),
+    wordCount: d.words,
+    datePublished: d.published.toISOString().slice(0, 10),
+    dateModified: d.updated.toISOString().slice(0, 10),
+    author: { '@id': PERSON_ID },
+    publisher: { '@id': ORG_ID },
+    isPartOf: { '@id': `${abs('/blog')}#blog` },
+    citation: d.citations,
+  };
+}
+
 export const graph = (nodes: object[]) => ({ '@context': 'https://schema.org', '@graph': nodes });

@@ -62,4 +62,24 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { services, zones, guides };
+// Articles d'actualité et de conseil : une question du moment, une réponse d'abord,
+// puis l'explication sourcée. L'illustration est un dessin au trait, jamais une fausse photo de chantier.
+const blog = defineCollection({
+  loader: glob({ base: './src/content/blog', pattern: '*.md' }),
+  schema: ({ image }) =>
+    z.object({
+      ...seo,
+      label: z.string(),
+      service: z.string(),
+      published: z.coerce.date(),
+      image: image(),
+      imageAlt: z.string().min(40),
+      // L'essentiel en quelques phrases autonomes, reprises telles quelles par les moteurs de réponse.
+      takeaways: z.array(z.string()).min(3).max(5),
+      guides: z.array(z.string()).default([]),
+      faq,
+      sources: sources.refine((s) => s.length >= 3, 'Un article cite au moins trois sources.'),
+    }),
+});
+
+export const collections = { services, zones, guides, blog };
